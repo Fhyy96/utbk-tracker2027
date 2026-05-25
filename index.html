@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UTBK 2027 Tracker</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+
+:root{
+  --bg:#09090f;
+  --card:#14141d;
+  --card2:#1a1a26;
+
+  --border:rgba(255,255,255,.07);
+
+  --text:#f5f5ff;
+  --muted:#8d8da8;
+
+  --purple:#8b7cff;
+  --teal:#00d9a6;
+  --red:#ff6b6b;
+  --amber:#ffb84d;
+
+  --purple-dim:rgba(139,124,255,.15);
+  --teal-dim:rgba(0,217,166,.15);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+  linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+.container{
+  width:min(950px, 92%);
+  margin:auto;
+  padding:32px 0 60px;
+}
+
+.hero{
+  margin-bottom:28px;
+}
+
+.eyebrow{
+  color:var(--purple);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  margin-bottom:10px;
+}
+
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.5rem,7vw,4rem);
+  line-height:1;
+  margin-bottom:10px;
+}
+
+.hero h1 span{
+  color:var(--purple);
+}
+
+.hero p{
+  color:var(--muted);
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:22px;
+  margin-bottom:18px;
+}
+
+.streak{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.streak-left{
+  display:flex;
+  align-items:center;
+  gap:24px;
+}
+
+.streak-number{
+  font-family:'Syne',sans-serif;
+  font-size:4rem;
+  line-height:1;
+  font-weight:800;
+  color:var(--purple);
+}
+
+.streak-text small{
+  color:var(--muted);
+}
+
+.streak-title{
+  font-size:1.2rem;
+  font-weight:700;
+  margin-bottom:4px;
+}
+
+.best{
+  margin-top:10px;
+  display:inline-flex;
+  gap:6px;
+  align-items:center;
+  background:rgba(255,184,77,.12);
+  border:1px solid rgba(255,184,77,.2);
+  color:var(--amber);
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:12px;
+}
+
+.progress{
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:
+  conic-gradient(var(--teal) 0deg,var(--teal) var(--deg), rgba(255,255,255,.08) var(--deg));
+}
+
+.progress-inner{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  background:var(--card);
+  display:grid;
+  place-items:center;
+  font-size:12px;
+  font-weight:700;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+.stat{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+}
+
+.stat-value{
+  font-size:2rem;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.week-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.btn{
+  border:none;
+  background:var(--card2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 16px;
+  cursor:pointer;
+  font-family:inherit;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+}
+
+.week-title{
+  color:var(--muted);
+}
+
+.days{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.day{
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:.2s;
+}
+
+.day.done{
+  background:var(--teal-dim);
+  border-color:rgba(0,217,166,.3);
+}
+
+.day.tryout.done{
+  background:var(--purple-dim);
+}
+
+.icon{
+  width:52px;
+  height:52px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.05);
+  flex-shrink:0;
+  font-size:22px;
+}
+
+.day-info{
+  flex:1;
+}
+
+.day-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:4px;
+  flex-wrap:wrap;
+}
+
+.date{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.badge{
+  font-size:10px;
+  padding:4px 8px;
+  border-radius:999px;
+  text-transform:uppercase;
+  font-weight:700;
+  letter-spacing:.08em;
+}
+
+.badge.study{
+  background:rgba(0,217,166,.15);
+  color:var(--teal);
+}
+
+.badge.to{
+  background:rgba(139,124,255,.15);
+  color:var(--purple);
+}
+
+.subject{
+  font-weight:700;
+  margin-bottom:2px;
+}
+
+.desc{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.check{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.12);
+  background:none;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:18px;
+  transition:.2s;
+  flex-shrink:0;
+}
+
+.check:hover{
+  transform:scale(1.08);
+}
+
+.check.active{
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#000;
+}
+
+.tryout .check.active{
+  background:var(--purple);
+  border-color:var(--purple);
+  color:#fff;
+}
+
+.reset{
+  margin-top:18px;
+  display:flex;
+  justify-content:flex-end;
+}
+
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 18px;
+  transition:.3s;
+}
+
+.toast.show{
+  transform:translateX(-50%) translateY(0);
+}
+
+@media(max-width:700px){
+
+  .stats{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .streak{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .week-nav{
+    flex-direction:column;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="eyebrow">TRACKER BELAJAR</div>
+    <h1>UTBK <span>2027</span></h1>
+    <p>Jaga konsistensi dan bangun streak belajarmu.</p>
+  </div>
+
+  <div class="card streak">
+
+    <div class="streak-left">
+
+      <div>
+        <div class="streak-number" id="streakNum">0</div>
+        <small>hari streak</small>
+      </div>
+
+      <div class="streak-text">
+        <div class="streak-title" id="streakTitle">Mulai sekarang.</div>
+        <small id="streakDesc">Centang sesi hari ini untuk memulai streak.</small>
+
+        <div class="best">
+          <i class="ti ti-trophy"></i>
+          Best streak:
+          <span id="bestNum">0</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="progress" id="progressCircle" style="--deg:0deg">
+      <div class="progress-inner" id="progressText">0%</div>
+    </div>
+
+  </div>
+
+  <div class="stats">
+
+    <div class="stat">
+      <i class="ti ti-check"></i>
+      <div class="stat-value" id="doneCount">0</div>
+      <div class="stat-label">Selesai</div>
+    </div>
+
+    <div class="stat">
+      <i class="ti ti-calendar"></i>
+      <div class="stat-value">7</div>
+      <div class="stat-label">Mingguan</div>
+    </div>
+
+    <div class="stat">
+      <i class="ti ti-writing"></i>
+      <div class="stat-value" id="toCount">0</div>
+      <div class="stat-label">Try Out</div>
+    </div>
+
+    <div class="stat">
+      <i class="ti ti-flame"></i>
+      <div class="stat-value" id="bestStat">0</div>
+      <div class="stat-label">Best Streak</div>
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="week-nav">
+
+      <button class="btn" onclick="changeWeek(-1)">
+        <i class="ti ti-arrow-left"></i>
+        Sebelumnya
+      </button>
+
+      <div class="week-title" id="weekTitle"></div>
+
+      <button class="btn" onclick="changeWeek(1)">
+        Berikutnya
+        <i class="ti ti-arrow-right"></i>
+      </button>
+
+    </div>
+
+    <div class="days" id="days"></div>
+
+    <div class="reset">
+      <button class="btn" onclick="resetWeek()">
+        Reset Minggu
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast">
+  Progress disimpan.
+</div>
+
+<script>
+
+const SCHEDULE = [
+
+  {
+    day:'Senin',
+    subject:'Penalaran Umum (PU)',
+    desc:'Logika, analitis & penalaran verbal',
+    icon:'ti-brain',
+    tryout:false
+  },
+
+  {
+    day:'Selasa',
+    subject:'Literasi Bahasa Inggris',
+    desc:'Reading comprehension & vocabulary',
+    icon:'ti-world',
+    tryout:false
+  },
+
+  {
+    day:'Rabu',
+    subject:'PPU',
+    desc:'Pengetahuan & Pemahaman Umum',
+    icon:'ti-books',
+    tryout:false
+  },
+
+  {
+    day:'Kamis',
+    subject:'Literasi Bahasa Indonesia',
+    desc:'Teks, ejaan & pemahaman bacaan',
+    icon:'ti-file-text',
+    tryout:false
+  },
+
+  {
+    day:'Jumat',
+    subject:'Penalaran Matematika',
+    desc:'Numerasi, aljabar & geometri',
+    icon:'ti-math',
+    tryout:false
+  },
+
+  {
+    day:'Sabtu',
+    subject:'Pengetahuan Kuantitatif (PK)',
+    desc:'Aritmatika, statistik & interpretasi data',
+    icon:'ti-chart-bar',
+    tryout:false
+  },
+
+  {
+    day:'Minggu',
+    subject:'Try Out Full + Pembahasan',
+    desc:'Simulasi UTBK lengkap & review soal',
+    icon:'ti-writing',
+    tryout:true
+  }
+
+];
+
+let weekOffset = 0;
+
+const STORAGE_KEY = "utbk_tracker_2027";
+
+function loadData(){
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+}
+
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getKey(week,day){
+  return `w${week}-d${day}`;
+}
+
+function showToast(text){
+
+  const toast = document.getElementById('toast');
+
+  toast.textContent = text;
+  toast.classList.add('show');
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(()=>{
+    toast.classList.remove('show');
+  },2000);
+
+}
+
+function render(){
+
+  const data = loadData();
+
+  const days = document.getElementById('days');
+
+  days.innerHTML = '';
+
+  let done = 0;
+  let tryoutDone = 0;
+
+  SCHEDULE.forEach((item,index)=>{
+
+    const active = data[getKey(weekOffset,index)] || false;
+
+    if(active) done++;
+    if(active && item.tryout) tryoutDone++;
+
+    const el = document.createElement('div');
+
+    el.className = `day ${item.tryout ? 'tryout':''} ${active ? 'done':''}`;
+
+    el.innerHTML = `
+
+      <div class="icon">
+        <i class="ti ${item.icon}"></i>
+      </div>
+
+      <div class="day-info">
+
+        <div class="day-top">
+
+          <div class="date">${item.day}</div>
+
+          <div class="badge ${item.tryout ? 'to':'study'}">
+            ${item.tryout ? 'TRY OUT':'BELAJAR'}
+          </div>
+
+        </div>
+
+        <div class="subject">${item.subject}</div>
+        <div class="desc">${item.desc}</div>
+
+      </div>
+
+      <button class="check ${active ? 'active':''}" onclick="toggleDay(${index})">
+
+        <i class="ti ti-check"></i>
+
+      </button>
+
+    `;
+
+    days.appendChild(el);
+
+  });
+
+  const percent = Math.round((done / SCHEDULE.length) * 100);
+
+  document.getElementById('progressCircle')
+    .style.setProperty('--deg', `${percent * 3.6}deg`);
+
+  document.getElementById('progressText')
+    .textContent = `${percent}%`;
+
+  document.getElementById('doneCount')
+    .textContent = done;
+
+  document.getElementById('toCount')
+    .textContent = tryoutDone;
+
+  updateStreak();
+
+  document.getElementById('weekTitle')
+    .innerHTML = `<strong>Minggu ${weekOffset >=0 ? '+'+weekOffset : weekOffset}</strong>`;
+
+}
+
+function toggleDay(index){
+
+  const data = loadData();
+
+  const k = getKey(weekOffset,index);
+
+  data[k] = !data[k];
+
+  saveData(data);
+
+  render();
+
+  showToast(data[k] ? 'Sesi selesai 🔥' : 'Centang dibatalkan');
+
+}
+
+function changeWeek(dir){
+
+  weekOffset += dir;
+
+  render();
+
+}
+
+function resetWeek(){
+
+  if(!confirm('Reset minggu ini?')) return;
+
+  const data = loadData();
+
+  for(let i=0;i<SCHEDULE.length;i++){
+
+    delete data[getKey(weekOffset,i)];
+
+  }
+
+  saveData(data);
+
+  render();
+
+  showToast('Minggu berhasil direset');
+
+}
+
+function updateStreak(){
+
+  const data = loadData();
+
+  let streak = 0;
+
+  for(let w=0; w>-100; w--){
+
+    for(let d=0; d<SCHEDULE.length; d++){
+
+      if(data[getKey(w,d)]){
+        streak++;
+      }
+
+    }
+
+  }
+
+  let best = Number(localStorage.getItem('best_streak') || 0);
+
+  if(streak > best){
+
+    best = streak;
+
+    localStorage.setItem('best_streak', best);
+
+  }
+
+  document.getElementById('streakNum')
+    .textContent = streak;
+
+  document.getElementById('bestNum')
+    .textContent = best;
+
+  document.getElementById('bestStat')
+    .textContent = best;
+
+  const title = document.getElementById('streakTitle');
+  const desc = document.getElementById('streakDesc');
+
+  if(streak === 0){
+
+    title.textContent = 'Mulai sekarang.';
+    desc.textContent = 'Centang sesi hari ini untuk memulai streak.';
+
+  }else if(streak < 7){
+
+    title.textContent = 'Bagus 🔥';
+    desc.textContent = 'Jangan putus streaknya.';
+
+  }else if(streak < 30){
+
+    title.textContent = 'Konsisten banget.';
+    desc.textContent = 'Kamu udah di jalur yang benar.';
+
+  }else{
+
+    title.textContent = 'Monster UTBK.';
+    desc.textContent = 'Pertahankan ritmemu sampai 2027.';
+
+  }
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
